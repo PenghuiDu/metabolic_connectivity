@@ -1,0 +1,23 @@
+for n_nets = [2, 3, 4, 6]
+    net_parc = cifti_read(['PVC.excl30.dr3.native_ds0.1.ts_smooth4.25.regressed.to_fs_LR_32k.parcel_0.35.' num2str(n_nets) 'nets.10000iters.dlabel.nii']).cdata;
+    M = zeros(max(parcels_nomid), 1);
+    for parc_idx = 1:max(parcels_nomid)
+        assert(all(net_parc(parcels_nomid == parc_idx) == mode(net_parc(parcels_nomid == parc_idx))));
+        M(parc_idx) = mode(net_parc(parcels_nomid == parc_idx)) - 1;
+    end
+    new_order = [];
+    for net_idx = 1: n_nets
+        innet_new_order = find(M == net_idx);
+        D = pdist(all_subs_fc_parc(innet_new_order, :), 'correlation');
+        Z = linkage(D);
+        leaf_order = optimalleaforder(Z, D);
+        fc_neworder = all_subs_fc_parc(leaf_order, :);
+        fc_neworder = fc_neworder(:, leaf_order);
+        imagesc(fc_neworder)
+        axis square
+        axis equal
+        axis image
+        colormap(slanCM('coolwarm'));
+        clim([-0.1, 0.1]);
+    end
+end

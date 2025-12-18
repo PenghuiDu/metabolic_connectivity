@@ -1,0 +1,16 @@
+% ---- [12 Aug 2024, @Penghui Du] 
+% 
+%    This function converts parcellation from fsLR_32k to individual space
+%
+%    - sub_name: name of given subject. (e.g., 'sub01')
+%    - parcel_dir: directory to the parcellation. 
+%    - parcel_out_name: name of output parcellation
+
+set_up;
+cd(fullfile(deriv_dir, 'freesurfer', sub_name, 'surf'));
+system(['wb_command -cifti-resample ' parcel_dir ' COLUMN medial_wall.dtseries.nii COLUMN '...
+        'ADAP_BARY_AREA CUBIC ' parcel_out_name ' '...
+        '-left-spheres $RS/fs_LR-deformed_to-fsaverage.L.sphere.32k_fs_LR.surf.gii lh.sphere.reg_ds' d_fac '.surf.gii ' ...
+        '-left-area-surfs ' sub_name '.L.midthickness.32k_fs_LR.surf.gii lh.midthickness_ds' d_fac '.surf.gii ' ...
+        '-right-spheres $RS/fs_LR-deformed_to-fsaverage.R.sphere.32k_fs_LR.surf.gii rh.sphere.reg_ds' d_fac '.surf.gii ' ...
+        '-right-area-surfs ' sub_name '.R.midthickness.32k_fs_LR.surf.gii rh.midthickness_ds' d_fac '.surf.gii']);
